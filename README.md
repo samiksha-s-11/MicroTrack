@@ -1,0 +1,34 @@
+# MicroTrack
+
+Small two-wheeler detection and motion-based tracking for 720p traffic video at
+10 FPS. Phase 2 provides the development environment and setup checks.
+Detector inference and tracking are pending.
+
+## Windows CPU setup
+
+Use 64-bit Python 3.13 (tested with 3.13.7) and PowerShell from the repository
+root. Run the first line only when creating the environment. Calling the
+environment's interpreter directly avoids activation and execution-policy changes.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Installation needs PyPI and the PyTorch CPU wheel index. The tests run offline
+without weights, CUDA or video. They exercise CPU tensor operations through
+Torchvision NMS, the Ultralytics import, OpenCV array conversion and SciPy
+assignment. Direct dependencies are pinned in [requirements.txt](requirements.txt).
+
+## Workspace
+
+- `src/` holds the Python package and `tests/` holds automated checks.
+- Place the supplied clip at `input/traffic_video.mp4`. Keep generated video in
+  `output/`. Both directories exclude media from Git.
+- [Input validation](reports/input_validation.md) documents hardware, footage,
+  the original source attribution still needed and the proposed experiments.
+
+Keep the Phase 1 inspection folder off PYTHONPATH. Its separate OpenCV build
+was used only to inspect the source clip.
