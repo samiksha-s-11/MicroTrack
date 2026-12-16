@@ -1,0 +1,33 @@
+{
+  "frames": 1200,
+  "elapsed_s": 578.4435434000334,
+  "fps": 2.074532620671189,
+  "seconds": {
+    "load": 8.906977000006009,
+    "drift": 6.739171100198291,
+    "detector": 544.8264022993972,
+    "tiled": 545.0647424990893,
+    "forward": 515.5925338995294,
+    "tracking": 4.822713399713393,
+    "motion": 3.082061698951293,
+    "drawing": 0.45448440173640847,
+    "tile_overhead": 0.2383401996921748,
+    "other": 9.373393300338648
+  },
+  "calls": {
+    "drift": 1200,
+    "detector": 2400,
+    "tiled": 1200,
+    "tracking": 1200,
+    "motion": 1200,
+    "drawing": 1200
+  },
+  "cpu_s": 1537.84375,
+  "logical_cpus": 12,
+  "peak_working_set_bytes": 398573568,
+  "ram_bytes": 16876888064,
+  "input_sha256": "3bab053390928f43a02b5f10ff7005a33fd2de11596787a728e49d3b74f1cc5b",
+  "model_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "audit_sha256": "3dd3a788fd472b89d30d80df934c7ee5cb06cf6e765649d3e80258c52cf611ca",
+  "same_as_phase7": true
+}

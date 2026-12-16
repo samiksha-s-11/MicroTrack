@@ -5,6 +5,17 @@ Small two-wheeler detection and motion-based tracking for 720p traffic video at
 for confirmed, currently observed two-wheelers with verified movement.
 Paused, uncertain, stationary and missing IDs remain internal.
 
+## Measured results
+
+On 25 annotated frames (304 motorcycle/scooter instances, IoU ≥ 0.50),
+full-frame 640, full-frame 960 and tiled YOLO11n achieved **31.6%, 50.7%
+and 60.3% F1** respectively. Tiled precision was 89.6%, recall 45.4% and
+small-object recall 33.5%. The full 1,200-frame CPU run took 578.44 s
+on an i5-1335U (2.07 processing FPS versus 10 FPS playback). Detector calls
+accounted for 94.2% of elapsed time. One reviewed recovery transferred an
+ID to a different bike. Real identity and parked-bike accuracy remain unknown.
+See [Phase 8 experiments and reproduction commands](reports/phase8.md).
+
 ## Generate and check the annotated video
 
 From the repository root in PowerShell, complete [Windows CPU setup](#windows-cpu-setup)

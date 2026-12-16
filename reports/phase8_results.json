@@ -1,0 +1,749 @@
+{
+  "detection": {
+    "full640_0.25": {
+      "tp": 60,
+      "fn": 244,
+      "small_hits": 13,
+      "small_total": 242,
+      "distant_hits": 0,
+      "fp": 16,
+      "duplicate": 13,
+      "partial_overlap": 3,
+      "precision": 0.7894736842105263,
+      "recall": 0.19736842105263158,
+      "f1": 0.3157894736842105
+    },
+    "full640_0.35": {
+      "tp": 45,
+      "fn": 259,
+      "small_hits": 8,
+      "small_total": 242,
+      "distant_hits": 0,
+      "fp": 5,
+      "duplicate": 4,
+      "partial_overlap": 1,
+      "precision": 0.9,
+      "recall": 0.14802631578947367,
+      "f1": 0.2542372881355932
+    },
+    "full960_0.25": {
+      "tp": 113,
+      "fn": 191,
+      "small_hits": 58,
+      "small_total": 242,
+      "distant_hits": 1,
+      "fp": 29,
+      "duplicate": 21,
+      "partial_overlap": 7,
+      "no_overlap": 1,
+      "precision": 0.795774647887324,
+      "recall": 0.3717105263157895,
+      "f1": 0.5067264573991032
+    },
+    "full960_0.35": {
+      "tp": 88,
+      "fn": 216,
+      "small_hits": 39,
+      "small_total": 242,
+      "distant_hits": 0,
+      "fp": 6,
+      "duplicate": 5,
+      "partial_overlap": 1,
+      "precision": 0.9361702127659575,
+      "recall": 0.2894736842105263,
+      "f1": 0.44221105527638194
+    },
+    "tiles_0.25": {
+      "tp": 138,
+      "fn": 166,
+      "small_hits": 81,
+      "small_total": 242,
+      "distant_hits": 5,
+      "fp": 16,
+      "partial_overlap": 14,
+      "no_overlap": 2,
+      "precision": 0.8961038961038961,
+      "recall": 0.45394736842105265,
+      "f1": 0.6026200873362445
+    },
+    "tiles_0.35": {
+      "tp": 106,
+      "fn": 198,
+      "small_hits": 56,
+      "small_total": 242,
+      "distant_hits": 3,
+      "fp": 10,
+      "partial_overlap": 8,
+      "no_overlap": 2,
+      "precision": 0.9137931034482759,
+      "recall": 0.34868421052631576,
+      "f1": 0.5047619047619047
+    }
+  },
+  "real": {
+    "created": 355,
+    "confirmed": 198,
+    "drawn_ids": 171,
+    "recovered": 248,
+    "missed_frames": {
+      "1": 125,
+      "2": 39,
+      "3": 26,
+      "4": 18,
+      "5": 18,
+      "6": 14,
+      "7": 5,
+      "8": 3
+    },
+    "decisions": {
+      "uncertain": 617,
+      "moving": 6489,
+      "paused": 40
+    }
+  },
+  "synthetic_tracking": {
+    "default": {
+      "speed5_gap0": {
+        "available": 1280,
+        "confirmed": 1200,
+        "id_changes": 0,
+        "both_seen": 20,
+        "gap_restored": 0
+      },
+      "speed15_gap0": {
+        "available": 1280,
+        "confirmed": 1200,
+        "id_changes": 0,
+        "both_seen": 20,
+        "gap_restored": 0
+      },
+      "speed5_gap6": {
+        "available": 1160,
+        "confirmed": 1080,
+        "id_changes": 0,
+        "both_seen": 20,
+        "gap_restored": 20
+      },
+      "speed5_gap10": {
+        "available": 1080,
+        "confirmed": 960,
+        "id_changes": 20,
+        "both_seen": 20,
+        "gap_restored": 0
+      }
+    },
+    "iou_cost": {
+      "speed5_gap0": {
+        "available": 1280,
+        "confirmed": 1200,
+        "id_changes": 0,
+        "both_seen": 20,
+        "gap_restored": 0
+      },
+      "speed15_gap0": {
+        "available": 1280,
+        "confirmed": 1,
+        "id_changes": 0,
+        "both_seen": 0,
+        "gap_restored": 0
+      },
+      "speed5_gap6": {
+        "available": 1160,
+        "confirmed": 1078,
+        "id_changes": 1,
+        "both_seen": 20,
+        "gap_restored": 19
+      },
+      "speed5_gap10": {
+        "available": 1080,
+        "confirmed": 960,
+        "id_changes": 20,
+        "both_seen": 20,
+        "gap_restored": 0
+      }
+    },
+    "hits5": {
+      "speed5_gap0": {
+        "available": 1280,
+        "confirmed": 1120,
+        "id_changes": 0,
+        "both_seen": 20,
+        "gap_restored": 0
+      },
+      "speed15_gap0": {
+        "available": 1280,
+        "confirmed": 1120,
+        "id_changes": 0,
+        "both_seen": 20,
+        "gap_restored": 0
+      },
+      "speed5_gap6": {
+        "available": 1160,
+        "confirmed": 1000,
+        "id_changes": 0,
+        "both_seen": 20,
+        "gap_restored": 20
+      },
+      "speed5_gap10": {
+        "available": 1080,
+        "confirmed": 840,
+        "id_changes": 20,
+        "both_seen": 20,
+        "gap_restored": 0
+      }
+    },
+    "miss4": {
+      "speed5_gap0": {
+        "available": 1280,
+        "confirmed": 1200,
+        "id_changes": 0,
+        "both_seen": 20,
+        "gap_restored": 0
+      },
+      "speed15_gap0": {
+        "available": 1280,
+        "confirmed": 1200,
+        "id_changes": 0,
+        "both_seen": 20,
+        "gap_restored": 0
+      },
+      "speed5_gap6": {
+        "available": 1160,
+        "confirmed": 1040,
+        "id_changes": 20,
+        "both_seen": 20,
+        "gap_restored": 0
+      },
+      "speed5_gap10": {
+        "available": 1080,
+        "confirmed": 960,
+        "id_changes": 20,
+        "both_seen": 20,
+        "gap_restored": 0
+      }
+    }
+  },
+  "movement": {
+    "sign": {
+      "no_decision": 6,
+      "uncertain": 43,
+      "stationary": 1151,
+      "first_moving_s": null,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          4.5,
+          "stationary"
+        ],
+        [
+          92.1,
+          "absent"
+        ],
+        [
+          92.5,
+          "stationary"
+        ]
+      ]
+    },
+    "curb": {
+      "no_decision": 6,
+      "uncertain": 43,
+      "stationary": 1151,
+      "first_moving_s": null,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          4.5,
+          "stationary"
+        ],
+        [
+          92.1,
+          "absent"
+        ],
+        [
+          92.5,
+          "stationary"
+        ]
+      ]
+    },
+    "jitter": {
+      "no_decision": 2,
+      "uncertain": 43,
+      "stationary": 55,
+      "first_moving_s": null,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          4.5,
+          "stationary"
+        ]
+      ]
+    },
+    "jitter_9px": {
+      "no_decision": 2,
+      "uncertain": 43,
+      "stationary": 55,
+      "first_moving_s": null,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          4.5,
+          "stationary"
+        ]
+      ]
+    },
+    "slow": {
+      "no_decision": 2,
+      "uncertain": 38,
+      "moving": 60,
+      "first_moving_s": 4.0,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          4.0,
+          "moving"
+        ]
+      ]
+    },
+    "slow_jitter": {
+      "no_decision": 2,
+      "uncertain": 39,
+      "moving": 45,
+      "paused": 14,
+      "first_moving_s": 4.1,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          4.1,
+          "moving"
+        ],
+        [
+          4.5,
+          "paused"
+        ],
+        [
+          4.7,
+          "moving"
+        ],
+        [
+          4.8,
+          "paused"
+        ],
+        [
+          5.0,
+          "moving"
+        ],
+        [
+          6.5,
+          "paused"
+        ],
+        [
+          6.6,
+          "moving"
+        ],
+        [
+          7.6,
+          "paused"
+        ],
+        [
+          8.1,
+          "moving"
+        ],
+        [
+          8.8,
+          "paused"
+        ],
+        [
+          9.0,
+          "moving"
+        ],
+        [
+          9.7,
+          "paused"
+        ],
+        [
+          9.8,
+          "moving"
+        ],
+        [
+          9.9,
+          "paused"
+        ]
+      ]
+    },
+    "slow_jitter_9px": {
+      "no_decision": 2,
+      "uncertain": 39,
+      "moving": 37,
+      "paused": 22,
+      "first_moving_s": 4.1,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          4.1,
+          "moving"
+        ],
+        [
+          4.5,
+          "paused"
+        ],
+        [
+          4.7,
+          "moving"
+        ],
+        [
+          4.8,
+          "paused"
+        ],
+        [
+          5.0,
+          "moving"
+        ],
+        [
+          5.5,
+          "paused"
+        ],
+        [
+          5.6,
+          "moving"
+        ],
+        [
+          5.8,
+          "paused"
+        ],
+        [
+          5.9,
+          "moving"
+        ],
+        [
+          6.2,
+          "paused"
+        ],
+        [
+          6.3,
+          "moving"
+        ],
+        [
+          6.5,
+          "paused"
+        ],
+        [
+          6.6,
+          "moving"
+        ],
+        [
+          7.4,
+          "paused"
+        ],
+        [
+          7.5,
+          "moving"
+        ],
+        [
+          7.6,
+          "paused"
+        ],
+        [
+          8.1,
+          "moving"
+        ],
+        [
+          8.2,
+          "paused"
+        ],
+        [
+          8.3,
+          "moving"
+        ],
+        [
+          8.8,
+          "paused"
+        ],
+        [
+          9.0,
+          "moving"
+        ],
+        [
+          9.2,
+          "paused"
+        ],
+        [
+          9.3,
+          "moving"
+        ],
+        [
+          9.4,
+          "paused"
+        ],
+        [
+          9.6,
+          "moving"
+        ],
+        [
+          9.7,
+          "paused"
+        ],
+        [
+          9.8,
+          "moving"
+        ],
+        [
+          9.9,
+          "paused"
+        ]
+      ]
+    },
+    "normal": {
+      "no_decision": 2,
+      "uncertain": 3,
+      "moving": 95,
+      "first_moving_s": 0.5,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          0.5,
+          "moving"
+        ]
+      ]
+    },
+    "normal_9px": {
+      "no_decision": 2,
+      "uncertain": 3,
+      "moving": 95,
+      "first_moving_s": 0.5,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          0.5,
+          "moving"
+        ]
+      ]
+    },
+    "stop": {
+      "no_decision": 2,
+      "uncertain": 3,
+      "moving": 85,
+      "paused": 10,
+      "first_moving_s": 0.5,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          0.5,
+          "moving"
+        ],
+        [
+          3.8,
+          "paused"
+        ],
+        [
+          4.8,
+          "moving"
+        ]
+      ]
+    },
+    "gap": {
+      "no_decision": 7,
+      "uncertain": 3,
+      "moving": 90,
+      "first_moving_s": 0.5,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          0.5,
+          "moving"
+        ],
+        [
+          3.0,
+          "absent"
+        ],
+        [
+          3.5,
+          "moving"
+        ]
+      ]
+    },
+    "drift_raw": {
+      "no_decision": 2,
+      "uncertain": 38,
+      "moving": 12,
+      "paused": 48,
+      "first_moving_s": 1.4,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          1.4,
+          "moving"
+        ],
+        [
+          1.5,
+          "paused"
+        ],
+        [
+          1.7,
+          "moving"
+        ],
+        [
+          2.1,
+          "paused"
+        ],
+        [
+          3.6,
+          "uncertain"
+        ],
+        [
+          5.4,
+          "moving"
+        ],
+        [
+          5.5,
+          "paused"
+        ],
+        [
+          5.6,
+          "moving"
+        ],
+        [
+          5.9,
+          "paused"
+        ],
+        [
+          7.4,
+          "uncertain"
+        ],
+        [
+          8.2,
+          "moving"
+        ],
+        [
+          8.3,
+          "paused"
+        ],
+        [
+          9.5,
+          "moving"
+        ],
+        [
+          9.7,
+          "paused"
+        ]
+      ]
+    },
+    "drift_corrected": {
+      "no_decision": 2,
+      "uncertain": 43,
+      "stationary": 55,
+      "first_moving_s": null,
+      "confirmed_ids": 1,
+      "transitions": [
+        [
+          0.0,
+          "absent"
+        ],
+        [
+          0.2,
+          "uncertain"
+        ],
+        [
+          4.5,
+          "stationary"
+        ]
+      ]
+    }
+  }
+}
