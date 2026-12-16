@@ -1,7 +1,27 @@
 # MicroTrack
 
 Small two-wheeler detection and motion-based tracking for 720p traffic video at
-10 FPS. Phase 3 provides full-frame CPU detection. Tracking is pending.
+10 FPS. Phase 4 compares full-frame and overlapping tiled CPU detection.
+Tracking is pending.
+
+## Compare detection quality
+
+After setup and weight download below, run from the project root in PowerShell.
+The local settings path also works when Windows blocks writes to AppData.
+
+```powershell
+$env:YOLO_CONFIG_DIR = "$PWD"
+$env:YOLO_OFFLINE = "true"
+.\.venv\Scripts\python.exe -m src.compare_detection --tile-size 720 --overlap 160 --nms 0.45
+.\.venv\Scripts\python.exe -m src.compare_detection --rescore output/comparison/results.json
+```
+
+The first command running Python writes 75 previews and per-frame predictions
+to `output/comparison/`. To audit the saved run without media or weights, use
+`--rescore reports/comparison.json`. Read [the comparison](reports/phase4.md)
+for the annotation regions and failure cases. On 304 annotated bikes across
+25 frames, tiles achieved 60.3% F1 at 4.99 detector FPS. Full-frame 960
+achieved 50.7% at 8.94 FPS. Very distant bikes remain difficult.
 
 ## Run the detector benchmark
 
