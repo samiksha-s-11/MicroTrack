@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+*.pt
+*.onnx
+input/*.mp4
+output/*
+!output/.gitkeep
+reports/*.mp4
+.DS_Store
