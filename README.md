@@ -1,8 +1,26 @@
 # MicroTrack
 
 Small two-wheeler detection and motion-based tracking for 720p traffic video at
-10 FPS. Phase 5 adds custom multi-object tracking to the tiled CPU detector.
-Confirmation uses repeated observations. Stationary vehicles can still be confirmed.
+10 FPS. Phase 6 verifies movement separately from track confirmation.
+Only confirmed observations labeled `Motion.MOVING` qualify as moving.
+Paused, uncertain and stationary IDs remain internal.
+
+## Verify movement
+
+After running the tracker check below, replay its saved observations and the
+[measured camera shifts](reports/drift.csv) without running video inference.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.check_motion
+```
+
+Use one `MotionVerifier` per tracker. Immediately after each `tracker.step`,
+including empty frames, call `verifier.update(tracker.tracks, timestamp_s, offset)`.
+It returns a dictionary mapping currently observed confirmed IDs to decisions.
+Use the same timestamp for both calls. Supply the frame's translation from
+`CameraDrift(reference).estimate(frame)`, keeping one fixed reference per clip.
+Missing compensation produces uncertainty. See [Phase 6](reports/phase6.md)
+for thresholds, drift assumptions and validation limits.
 
 ## Check the tracker
 
