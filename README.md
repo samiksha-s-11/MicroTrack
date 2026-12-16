@@ -1,9 +1,42 @@
 # MicroTrack
 
 Small two-wheeler detection and motion-based tracking for 720p traffic video at
-10 FPS. Phase 6 verifies movement separately from track confirmation.
-Only confirmed observations labeled `Motion.MOVING` qualify as moving.
-Paused, uncertain and stationary IDs remain internal.
+10 FPS. The CPU pipeline draws a stable ID and the current detection box only
+for confirmed, currently observed two-wheelers with verified movement.
+Paused, uncertain, stationary and missing IDs remain internal.
+
+## Generate and check the annotated video
+
+From the repository root in PowerShell, complete [Windows CPU setup](#windows-cpu-setup)
+once, then put the [validated input](reports/input_validation.md) at
+`input/traffic_video.mp4`. Download the COCO weights once if missing.
+
+```powershell
+if (!(Test-Path yolo11n.pt)) {
+    curl.exe -fLsS https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt -o yolo11n.pt
+}
+.\.venv\Scripts\python.exe -m src.main --input input/traffic_video.mp4 --output output/annotated_video.mp4
+.\.venv\Scripts\python.exe -m src.verify_video
+```
+
+The command writes a silent H.264 MP4 and `output/annotated_video.audit.jsonl`.
+Existing files at these paths are replaced on success. Keep the audit beside
+the video for verification. The verifier checks the default 1,200-frame clip.
+Use `python -m src.main --help` inside the environment for overrides, including
+`--confidence 0.25 --image-size 640 --tile-size 720 --overlap 160 --nms 0.45
+--confirm-hits 3 --max-misses 8`. Use a trusted local checkpoint for `--model`.
+
+The input must use this camera viewpoint, 1280 × 720, constant 10 FPS and
+timestamps beginning at zero. A frame is processed once at its original time.
+The writer preserves this cadence even when processing takes longer than playback.
+Each ID gets a deterministic color. No box is drawn for predictions alone.
+See [Phase 7 checks and limitations](reports/phase7.md).
+
+```text
+Frame + timestamp → camera translation → YOLO11n on overlapping tiles
+→ restore coordinates and suppress duplicates → Kalman prediction
+→ gated Hungarian matching → track lifecycle → verify motion → draw and encode
+```
 
 ## Verify movement
 
@@ -94,7 +127,8 @@ python -m venv .venv
 ```
 
 Installation needs PyPI and the PyTorch CPU wheel index. The tests run offline
-without weights, CUDA or video. They exercise CPU tensor operations through
+without weights, CUDA or user footage. They generate a short test clip using
+the FFmpeg executable supplied by imageio-ffmpeg and exercise CPU operations through
 Torchvision NMS, the Ultralytics import, OpenCV array conversion and SciPy
 assignment. Direct dependencies are pinned in [requirements.txt](requirements.txt).
 
