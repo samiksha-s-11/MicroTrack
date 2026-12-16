@@ -1,28 +1,27 @@
 # MicroTrack
 
-Small two-wheeler detection and motion-based tracking for 720p traffic video at
-10 FPS. The CPU pipeline draws a stable ID and the current detection box only
-for confirmed, currently observed two-wheelers with verified movement.
-Paused, uncertain, stationary and missing IDs remain internal.
+MicroTrack detects and tracks small two-wheelers in traffic on one CPU. It
+draws a box and persistent ID only when a vehicle is **confirmed, observed
+in the current frame and classified as moving**. The detector is pretrained.
+The motion model, matching rules and track lifecycle are custom Python code.
 
-## Measured results
+**Submission blocker.** The original creator, source link and permission to
+share the footage remain unverified. See the [submission checklist](SUBMISSION.md)
+and [assignment](assignment.pdf).
 
-On 25 annotated frames (304 motorcycle/scooter instances, IoU ≥ 0.50),
-full-frame 640, full-frame 960 and tiled YOLO11n achieved **31.6%, 50.7%
-and 60.3% F1** respectively. Tiled precision was 89.6%, recall 45.4% and
-small-object recall 33.5%. The full 1,200-frame CPU run took 578.44 s
-on an i5-1335U (2.07 processing FPS versus 10 FPS playback). Detector calls
-accounted for 94.2% of elapsed time. One reviewed recovery transferred an
-ID to a different bike. Real identity and parked-bike accuracy remain unknown.
-See [Phase 8 experiments and reproduction commands](reports/phase8.md).
+## Run on Windows
 
-## Generate and check the annotated video
-
-From the repository root in PowerShell, complete [Windows CPU setup](#windows-cpu-setup)
-once, then put the [validated input](reports/input_validation.md) at
-`input/traffic_video.mp4`. Download the COCO weights once if missing.
+Use PowerShell from the repository root with 64-bit Python 3.13 (tested on
+3.13.7). Place the supplied clip at `input/traffic_video.mp4`. It is a fixed
+traffic view, 1280 × 720, 10 FPS, 120 seconds. The reader expects timestamps
+starting at zero and the camera landmarks are specific to this view. The
+reported conversion from 4K at 30 FPS is unverified. See [input checks](reports/input_validation.md).
 
 ```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q
 if (!(Test-Path yolo11n.pt)) {
     curl.exe -fLsS https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt -o yolo11n.pt
 }
@@ -30,126 +29,99 @@ if (!(Test-Path yolo11n.pt)) {
 .\.venv\Scripts\python.exe -m src.verify_video
 ```
 
-The command writes a silent H.264 MP4 and `output/annotated_video.audit.jsonl`.
-Existing files at these paths are replaced on success. Keep the audit beside
-the video for verification. The verifier checks the default 1,200-frame clip.
-Use `python -m src.main --help` inside the environment for overrides, including
-`--confidence 0.25 --image-size 640 --tile-size 720 --overlap 160 --nms 0.45
---confirm-hits 3 --max-misses 8`. Use a trusted local checkpoint for `--model`.
+Setup needs network access for packages and weights. Tests use no external
+footage or weights. The run replaces the silent H.264 MP4 and
+`output/annotated_video.audit.jsonl` on success. The verifier checks the
+default input, output and audit together. To check existing files without
+rendering again, run only the last command after setup. Use
+`.\.venv\Scripts\python.exe -m src.main --help` for overrides.
 
-The input must use this camera viewpoint, 1280 × 720, constant 10 FPS and
-timestamps beginning at zero. A frame is processed once at its original time.
-The writer preserves this cadence even when processing takes longer than playback.
-Each ID gets a deterministic color. No box is drawn for predictions alone.
-See [Phase 7 checks and limitations](reports/phase7.md).
+## How it works
 
-```text
-Frame + timestamp → camera translation → YOLO11n on overlapping tiles
-→ restore coordinates and suppress duplicates → Kalman prediction
-→ gated Hungarian matching → track lifecycle → verify motion → draw and encode
+```mermaid
+flowchart TD
+    A[Input video] --> B[OpenCV frame decoding and timestamp]
+    B --> C[Estimate camera translation]
+    C --> D[Overlapping tiled YOLO11n detection]
+    D --> E[Map boxes to frame and suppress duplicates]
+    E --> F[Kalman prediction]
+    F --> G[Motion-aware Hungarian association]
+    G --> H[Correct tracks and update lifecycle]
+    H --> I[Verify movement from observation history]
+    C -->|Frame translation| I
+    H -.->|Retained state for next frame| F
+    I --> J[Draw observed confirmed moving IDs]
+    J --> K[FFmpeg annotated MP4]
 ```
 
-## Verify movement
+- **Detection.** Ultralytics YOLO11n on CPU PyTorch keeps the model small.
+  To preserve detail, each frame yields two 720 px squares with 160 px
+  overlap, each inferred at 640. Keep bicycle and motorcycle predictions
+  at confidence ≥ 0.25. Add the crop origin to tile coordinates, clip to
+  the frame and apply same-class non-maximum suppression at IoU 0.45.
+- **Tracking.** A NumPy Kalman filter predicts `[cx, cy, vx, vy, w, h]`
+  using elapsed seconds. Small fast bikes can lose box overlap between frames.
+  The [association cost](reports/phase5.md) weights normalized centre error
+  45%, IoU loss 30%, direction disagreement 15% and size change 10%.
+  Reject class mismatches and implausible jumps or size changes. SciPy
+  solves the Hungarian assignment with a miss option for each track.
+- **Lifecycle.** An unmatched detection starts a tentative ID unless it looks
+  like a duplicate fragment. Three consecutive hits confirm it. Two consecutive
+  misses delete a tentative track. A confirmed track becomes lost on a miss,
+  can recover its ID after up to eight misses and is deleted on the ninth.
+  IDs are never reused in a video.
+- **Movement.** OpenCV matches three fixed landmarks to frame zero.
+  Subtract each frame's estimated shift from measured centres. Require
+  consistent progress across groups of observations, normally 6 px over
+  1 or 5 second windows. A stricter slow-motion check allows 3 px after
+  at least 4 seconds. Paused, stationary, uncertain and lost tracks stay
+  off screen. A brief stop does not erase identity. See [motion rules](reports/phase6.md).
 
-After running the tracker check below, replay its saved observations and the
-[measured camera shifts](reports/drift.csv) without running video inference.
+## Results and limitations
+
+[Phase 8](reports/phase8.md) scored 304 manually marked motorcycle/scooter
+instances in two road regions on 25 frames. Match once per label at IoU
+≥ 0.50. Small means both dimensions below 40 px (242 labels). This is a
+development sample, including a distant region labeled after reviewing predictions.
+
+| YOLO11n input | Precision | Recall | F1 | Small recall |
+|---|---:|---:|---:|---:|
+| Full 640 | 78.9% | 19.7% | 31.6% | 5.4% |
+| Full 960 | 79.6% | 37.2% | 50.7% | 24.0% |
+| Tiled | 89.6% | 45.4% | 60.3% | 33.5% |
+
+Tiling had the highest F1 but detected only 5 of 99 distant bikes.
+On an Intel Core i5-1335U (10 cores, 12 threads, 15.72 GiB visible RAM),
+1,200 frames took **578.44 s at 2.07 processing FPS**. Playback is 10 FPS.
+Processing is offline. Detector calls took 94.2% of wall time.
+
+In **synthetic** trials the default tracker recovered the same ID after six
+misses in 20/20 runs. On real footage [ID 202 transferred to another bike](reports/phase8_identity.jpg).
+Incomplete identity labels preclude video-wide IDF1, MOTA and switch counts.
+Slow travel can be paused or uncertain. Real parked-bike rejection accuracy
+is unknown. Camera compensation handles small translations only.
+
+**Future work.** First label independent sequences with distant bikes, parked
+vehicles and exits. Use them to test a detector trained on small bikes and
+recovery rules near image boundaries. These improvements are not implemented.
+
+<details>
+<summary>Optional diagnostics and evidence</summary>
+
+Run after setup. The first two commands use the saved detection predictions
+and the local full-video audit respectively. The tracker check generates
+the observations required by the motion check.
 
 ```powershell
+$env:YOLO_CONFIG_DIR = "$PWD"
+$env:YOLO_OFFLINE = "true"
+.\.venv\Scripts\python.exe -m src.compare_detection --rescore reports/comparison.json
+.\.venv\Scripts\python.exe -m src.evaluate
+.\.venv\Scripts\python.exe -m src.check_tracker
 .\.venv\Scripts\python.exe -m src.check_motion
 ```
 
-Use one `MotionVerifier` per tracker. Immediately after each `tracker.step`,
-including empty frames, call `verifier.update(tracker.tracks, timestamp_s, offset)`.
-It returns a dictionary mapping currently observed confirmed IDs to decisions.
-Use the same timestamp for both calls. Supply the frame's translation from
-`CameraDrift(reference).estimate(frame)`, keeping one fixed reference per clip.
-Missing compensation produces uncertainty. See [Phase 6](reports/phase6.md)
-for thresholds, drift assumptions and validation limits.
+[Detector baseline](reports/detector.md) · [Tiling and annotations](reports/phase4.md) ·
+[Output verification](reports/phase7.md) · [Timing and input/model hashes](reports/phase8_profile.json)
 
-## Check the tracker
-
-After setup and weight download below, run the first 60 consecutive frames.
-
-```powershell
-$env:YOLO_CONFIG_DIR = "$PWD"
-$env:YOLO_OFFLINE = "true"
-.\.venv\Scripts\python.exe -m src.check_tracker
-```
-
-The check writes observed IDs, raw detections, recovery gaps and a duplicate
-birth control to `output/tracker_check.json`. See the [Phase 5 report](reports/phase5.md)
-for settings, tests and limitations.
-
-```python
-from src.tracker import Tracker, TrackerConfig
-
-tracker = Tracker(TrackerConfig(confirm_hits=3, max_misses=8))
-# For each frame, pass detector.detect(frame, index) or [] and time in seconds.
-observed = tracker.step(detections, timestamp_s)
-```
-
-Keep one tracker per video. Read `t.id`, `t.xyxy` (filtered) and `t.last`
-(latest detection) from each returned track. These objects update in place.
-
-## Compare detection quality
-
-After setup and weight download below, run from the project root in PowerShell.
-The local settings path also works when Windows blocks writes to AppData.
-
-```powershell
-$env:YOLO_CONFIG_DIR = "$PWD"
-$env:YOLO_OFFLINE = "true"
-.\.venv\Scripts\python.exe -m src.compare_detection --tile-size 720 --overlap 160 --nms 0.45
-.\.venv\Scripts\python.exe -m src.compare_detection --rescore output/comparison/results.json
-```
-
-The first command running Python writes 75 previews and per-frame predictions
-to `output/comparison/`. To audit the saved run without media or weights, use
-`--rescore reports/comparison.json`. Read [the comparison](reports/phase4.md)
-for the annotation regions and failure cases. On 304 annotated bikes across
-25 frames, tiles achieved 60.3% F1 at 4.99 detector FPS. Full-frame 960
-achieved 50.7% at 8.94 FPS. Very distant bikes remain difficult.
-
-## Run the detector benchmark
-
-After setup below, download the official COCO weights once in the repository root.
-
-```powershell
-curl.exe -fLsS https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt -o yolo11n.pt
-.\.venv\Scripts\python.exe -m src.benchmark_detector --output output/baseline
-```
-
-Open the numbered JPG previews and results.json in `output/baseline`.
-M means motorcycle and B means bicycle. Scores are model confidence.
-Use `--help` for input, model, sample count, image size and confidence options.
-See [baseline results and limitations](reports/detector.md).
-
-## Windows CPU setup
-
-Use 64-bit Python 3.13 (tested with 3.13.7) and PowerShell from the repository
-root. Run the first line only when creating the environment. Calling the
-environment's interpreter directly avoids activation and execution-policy changes.
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-Installation needs PyPI and the PyTorch CPU wheel index. The tests run offline
-without weights, CUDA or user footage. They generate a short test clip using
-the FFmpeg executable supplied by imageio-ffmpeg and exercise CPU operations through
-Torchvision NMS, the Ultralytics import, OpenCV array conversion and SciPy
-assignment. Direct dependencies are pinned in [requirements.txt](requirements.txt).
-
-## Workspace
-
-- `src/` holds the Python package and `tests/` holds automated checks.
-- Place the supplied clip at `input/traffic_video.mp4`. Keep generated video in
-  `output/`. Both directories exclude media from Git.
-- [Input validation](reports/input_validation.md) documents hardware, footage,
-  the original source attribution still needed and the proposed experiments.
-
-Keep the Phase 1 inspection folder off PYTHONPATH. Its separate OpenCV build
-was used only to inspect the source clip.
+</details>
