@@ -5,17 +5,27 @@ draws a box and persistent ID only when a vehicle is **confirmed, observed
 in the current frame and classified as moving**. The detector is pretrained.
 The motion model, matching rules and track lifecycle are custom Python code.
 
-**Submission blocker.** The original creator, source link and permission to
-share the footage remain unverified. See the [submission checklist](SUBMISSION.md)
-and [assignment](assignment.pdf).
+## Video Source and Attribution
+
+[Busy Mumbai Road Traffic Scene on Sunny Day](https://www.pexels.com/video/busy-mumbai-road-traffic-scene-on-sunny-day-30608914/)
+by **aksinfo7 universe** (as displayed on Pexels), published February 7, 2025.
+The original is listed at 3840 × 2160, 30 FPS, with a duration of 1:59.
+The assignment uses a conversion to 1280 × 720 at 10 FPS. The local file
+decodes to 1,200 frames (120 seconds).
+
+The [Pexels licence](https://www.pexels.com/license/) permits free use and
+modification subject to its conditions. Credit is optional and appreciated.
+Redistributing unaltered copies on stock platforms is prohibited.
+Reviewer delivery of the converted input and annotated output remains
+pending. See the [submission checklist](SUBMISSION.md).
 
 ## Run on Windows
 
 Use PowerShell from the repository root with 64-bit Python 3.13 (tested on
 3.13.7). Place the supplied clip at `input/traffic_video.mp4`. It is a fixed
 traffic view, 1280 × 720, 10 FPS, 120 seconds. The reader expects timestamps
-starting at zero and the camera landmarks are specific to this view. The
-reported conversion from 4K at 30 FPS is unverified. See [input checks](reports/input_validation.md).
+starting at zero and the camera landmarks are specific to this view.
+See [input checks](reports/input_validation.md).
 
 ```powershell
 python -m venv .venv
