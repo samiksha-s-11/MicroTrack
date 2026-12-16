@@ -17,9 +17,9 @@ class Detector:
 
         self.model = YOLO(str(model))
         self.targets = {i: name for i, name in self.model.names.items()
-                        if name in {"motorcycle", "motorbike", "bicycle"}}
+                        if name in {"motorcycle", "motorbike"}}
         if not self.targets:
-            raise ValueError("Model has no two-wheeler classes")
+            raise ValueError("Model has no motorcycle or motorbike class")
         self.confidence = confidence
         self.image_size = image_size
         self.last_inference_ms = None

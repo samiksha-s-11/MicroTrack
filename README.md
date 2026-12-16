@@ -16,8 +16,8 @@ decodes to 1,200 frames (120 seconds).
 The [Pexels licence](https://www.pexels.com/license/) permits free use and
 modification subject to its conditions. Credit is optional and appreciated.
 Redistributing unaltered copies on stock platforms is prohibited.
-Reviewer delivery of the converted input and annotated output remains
-pending. See the [submission checklist](SUBMISSION.md).
+The [submission checklist](SUBMISSION.md#submission-media) links to the media.
+Reviewer access to the shared folder remains unverified.
 
 ## Run on Windows
 
@@ -66,8 +66,9 @@ flowchart TD
 
 - **Detection.** Ultralytics YOLO11n on CPU PyTorch keeps the model small.
   To preserve detail, each frame yields two 720 px squares with 160 px
-  overlap, each inferred at 640. Keep bicycle and motorcycle predictions
-  at confidence ≥ 0.25. Add the crop origin to tile coordinates, clip to
+  overlap, each inferred at 640. Keep motorcycle and motorbike predictions at confidence ≥ 0.25.
+  Scooters are detected through the motorcycle class. Bicycle predictions are excluded.
+  Add the crop origin to tile coordinates, clip to
   the frame and apply same-class non-maximum suppression at IoU 0.45.
 - **Tracking.** A NumPy Kalman filter predicts `[cx, cy, vx, vy, w, h]`
   using elapsed seconds. Small fast bikes can lose box overlap between frames.
@@ -89,6 +90,16 @@ flowchart TD
 
 ## Results and limitations
 
+### Current regenerated output
+
+The motorcycle/motorbike-only run processed **1,200 frames in 881.10 seconds
+at 1.36 FPS**. The video plays at 10 FPS. Processing is offline.
+
+### Historical evaluation
+
+The earlier detector also accepted bicycles. Phase 8 scored only motorcycles and scooters.
+Track IDs in the earlier reports apply only to those runs.
+
 [Phase 8](reports/phase8.md) scored 304 manually marked motorcycle/scooter
 instances in two road regions on 25 frames. Match once per label at IoU
 ≥ 0.50. Small means both dimensions below 40 px (242 labels). This is a
@@ -106,7 +117,7 @@ On an Intel Core i5-1335U (10 cores, 12 threads, 15.72 GiB visible RAM),
 Processing is offline. Detector calls took 94.2% of wall time.
 
 In **synthetic** trials the default tracker recovered the same ID after six
-misses in 20/20 runs. On real footage [ID 202 transferred to another bike](reports/phase8_identity.jpg).
+misses in 20/20 runs. In the Phase 8 video, [ID 202 transferred to another bike](reports/phase8_identity.jpg).
 Incomplete identity labels preclude video-wide IDF1, MOTA and switch counts.
 Slow travel can be paused or uncertain. Real parked-bike rejection accuracy
 is unknown. Camera compensation handles small translations only.
@@ -132,6 +143,6 @@ $env:YOLO_OFFLINE = "true"
 ```
 
 [Detector baseline](reports/detector.md) · [Tiling and annotations](reports/phase4.md) ·
-[Output verification](reports/phase7.md) · [Timing and input/model hashes](reports/phase8_profile.json)
+[Phase 7 output verification](reports/phase7.md) · [Phase 8 timing and input/model hashes](reports/phase8_profile.json)
 
 </details>
