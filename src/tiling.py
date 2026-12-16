@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from .detector import Detection
+from .boxes import Detection, iou
 
 
 def starts(length: int, size: int, overlap: int) -> list[int]:
@@ -23,15 +23,6 @@ def project(detection: Detection, x: int, y: int, width: int, height: int):
     if box[0] >= box[2] or box[1] >= box[3]:
         return None
     return replace(detection, xyxy=box)
-
-
-def iou(a, b):
-    width = max(0, min(a[2], b[2]) - max(a[0], b[0]))
-    height = max(0, min(a[3], b[3]) - max(a[1], b[1]))
-    intersection = width * height
-    union = ((a[2] - a[0]) * (a[3] - a[1])
-             + (b[2] - b[0]) * (b[3] - b[1]) - intersection)
-    return intersection / union if union > 0 else 0.
 
 
 def suppress(detections, threshold=0.45):

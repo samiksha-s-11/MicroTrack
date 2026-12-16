@@ -1,18 +1,10 @@
 """Full-frame inference on OpenCV BGR images. No temporal state."""
 
-from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-
-@dataclass(frozen=True)
-class Detection:
-    frame_index: int
-    xyxy: tuple[float, float, float, float]  # original pixels, left/top/right/bottom
-    class_id: int
-    class_name: str
-    confidence: float
+from .boxes import Detection
 
 
 class Detector:

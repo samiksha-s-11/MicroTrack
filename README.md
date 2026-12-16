@@ -1,8 +1,33 @@
 # MicroTrack
 
 Small two-wheeler detection and motion-based tracking for 720p traffic video at
-10 FPS. Phase 4 compares full-frame and overlapping tiled CPU detection.
-Tracking is pending.
+10 FPS. Phase 5 adds custom multi-object tracking to the tiled CPU detector.
+Confirmation uses repeated observations. Stationary vehicles can still be confirmed.
+
+## Check the tracker
+
+After setup and weight download below, run the first 60 consecutive frames.
+
+```powershell
+$env:YOLO_CONFIG_DIR = "$PWD"
+$env:YOLO_OFFLINE = "true"
+.\.venv\Scripts\python.exe -m src.check_tracker
+```
+
+The check writes observed IDs, raw detections, recovery gaps and a duplicate
+birth control to `output/tracker_check.json`. See the [Phase 5 report](reports/phase5.md)
+for settings, tests and limitations.
+
+```python
+from src.tracker import Tracker, TrackerConfig
+
+tracker = Tracker(TrackerConfig(confirm_hits=3, max_misses=8))
+# For each frame, pass detector.detect(frame, index) or [] and time in seconds.
+observed = tracker.step(detections, timestamp_s)
+```
+
+Keep one tracker per video. Read `t.id`, `t.xyxy` (filtered) and `t.last`
+(latest detection) from each returned track. These objects update in place.
 
 ## Compare detection quality
 
