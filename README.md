@@ -1,8 +1,21 @@
 # MicroTrack
 
 Small two-wheeler detection and motion-based tracking for 720p traffic video at
-10 FPS. Phase 2 provides the development environment and setup checks.
-Detector inference and tracking are pending.
+10 FPS. Phase 3 provides full-frame CPU detection. Tracking is pending.
+
+## Run the detector benchmark
+
+After setup below, download the official COCO weights once in the repository root.
+
+```powershell
+curl.exe -fLsS https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt -o yolo11n.pt
+.\.venv\Scripts\python.exe -m src.benchmark_detector --output output/baseline
+```
+
+Open the numbered JPG previews and results.json in `output/baseline`.
+M means motorcycle and B means bicycle. Scores are model confidence.
+Use `--help` for input, model, sample count, image size and confidence options.
+See [baseline results and limitations](reports/detector.md).
 
 ## Windows CPU setup
 

@@ -17,6 +17,7 @@ __pycache__/
 *.safetensors
 weights/
 runs/
+/Ultralytics/
 *.pt
 *.onnx
 input/*
